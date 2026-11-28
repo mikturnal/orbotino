@@ -9,6 +9,9 @@ REQUIRED = {
     "TWITCH_CLIENT_SECRET": "twitch-client-secret",
     "TWITCH_BOT_ID": "bot-id",
     "TWITCH_OWNER_ID": "owner-id",
+}
+
+OPTIONAL = {
     "DISCORD_TOKEN": "discord-token",
     "SPOTIFY_CLIENT_ID": "spotify-client-id",
     "SPOTIFY_CLIENT_SECRET": "spotify-client-secret",
@@ -17,10 +20,21 @@ REQUIRED = {
 
 @pytest.fixture
 def env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
-    """Sets all required variables for one test; undone automatically afterwards."""
+    """Sets all required variables for one test and clears optional variables;
+    Undone automatically afterwards."""
     for name, value in REQUIRED.items():
         monkeypatch.setenv(name, value)
+    for name in OPTIONAL:
+        monkeypatch.delenv(name, raising=False)
     return monkeypatch
+
+
+@pytest.fixture
+def full_env(env: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    """Sets all variables for one test; undone automatically afterwards."""
+    for name, value in OPTIONAL.items():
+        env.setenv(name, value)
+    return env
 
 
 @pytest.fixture

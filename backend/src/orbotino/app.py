@@ -27,18 +27,26 @@ class Application:
     async def stop(self) -> None:
         logger.info("orbotino stopping")
         # shutdown code
-        await self.db.dispose()
         await self.bus.drain()
+        await self.db.dispose()
         logger.info("orbotino stopped")
+
+    def _install_signal_handlers(self) -> None:
+        loop = asyncio.get_running_loop()
+        try:
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                loop.add_signal_handler(sig, self.request_stop)
+        except NotImplementedError:
+            # Windows: no loop signal handlers. asyncio.run() handles Ctrl+C by
+            # cancelling the main task, so the finally block in run() still stops us.
+            logger.debug("Signal handlers not supported on this platform")
 
     async def run(self, install_signal_handlers: bool = True) -> None:
         if install_signal_handlers:
-            loop = asyncio.get_running_loop()
-            for sig in (signal.SIGINT, signal.SIGTERM):
-                loop.add_signal_handler(sig, self.request_stop)
+            self._install_signal_handlers()
 
-        await self.start()
         try:
+            await self.start()
             await self._stop_event.wait()
         finally:
             await self.stop()

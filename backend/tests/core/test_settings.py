@@ -16,8 +16,8 @@ def test_loads_required_values(env: pytest.MonkeyPatch) -> None:
 
 
 def test_missing_required_value_fails(env: pytest.MonkeyPatch) -> None:
-    env.delenv("DISCORD_TOKEN")
-    with pytest.raises(ValidationError, match="discord_token"):
+    env.delenv("TWITCH_BOT_ID")
+    with pytest.raises(ValidationError, match="twitch_bot_id"):
         make_settings()
 
 
@@ -29,8 +29,8 @@ def test_invalid_env_value_fails(env: pytest.MonkeyPatch) -> None:
 
 def test_secret_is_hidden_when_printed(env: pytest.MonkeyPatch) -> None:
     settings = make_settings()
-    assert "discord-token" not in str(settings.discord_token)
-    assert "discord-token" not in repr(settings.discord_token)
+    assert "twitch-client-secret" not in str(settings.twitch_client_secret)
+    assert "twitch-client-secret" not in repr(settings.twitch_client_secret)
 
 
 def test_defaults(env: pytest.MonkeyPatch) -> None:

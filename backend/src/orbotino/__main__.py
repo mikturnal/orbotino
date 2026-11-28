@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import sys
 
 from pydantic import ValidationError
@@ -18,7 +19,9 @@ def main() -> None:
     setup_logging(settings.log_level)
 
     app = Application(settings)
-    asyncio.run(app.run())
+    # On Windows, Ctrl+C ends asyncio.run() with KeyboardInterrupt after a clean shutdown.
+    with contextlib.suppress(KeyboardInterrupt):
+        asyncio.run(app.run())
 
 
 if __name__ == "__main__":
