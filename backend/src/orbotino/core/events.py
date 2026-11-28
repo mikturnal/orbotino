@@ -30,7 +30,7 @@ class ChatMessage(Event):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class StreamOnline(Event):
-    """Stream startet."""
+    """Stream started."""
 
     started_at: datetime
 
